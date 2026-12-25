@@ -1,6 +1,0 @@
-{
-  "name": "Layanan Parabola & Elektronik",
-  "description": "Aplikasi layanan servis parabola, perbaikan elektronik, penjualan paket TV berbayar (K-Vision & Basic), dan asisten diagnosa teknisi AI dengan pemesanan cepat via WhatsApp.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

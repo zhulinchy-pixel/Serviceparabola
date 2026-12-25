@@ -1,0 +1,77 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isAdmin() {
+      // Hanya akun yang sudah login melalui Firebase Authentication (Email & Sandi) yang boleh mengubah data.
+      // Catatan pengamanan tambahan: jika ingin membatasi ke 1 email pemilik tertentu,
+      // ubah baris di bawah menjadi:
+      // return request.auth != null && request.auth.token.email == 'email-admin-anda@gmail.com';
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['businessName', 'whatsappNumber'])
+        && data.keys().hasOnly(['businessName', 'whatsappNumber', 'updatedAt'])
+        && data.businessName is string
+        && data.businessName.size() >= 1
+        && data.businessName.size() <= 80
+        && data.whatsappNumber is string
+        && data.whatsappNumber.size() >= 9
+        && data.whatsappNumber.size() <= 16
+        && data.whatsappNumber.matches('^[0-9]{9,16}$')
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidPackage(data) {
+      return data.keys().hasAll(['category', 'name', 'duration', 'price'])
+        && data.keys().hasOnly(['category', 'name', 'duration', 'price', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 40
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 60
+        && data.duration is string
+        && data.duration.size() >= 1
+        && data.duration.size() <= 30
+        && (data.price is int || data.price is float)
+        && data.price >= 0
+        && data.price <= 100000000
+        && (!('sortOrder' in data) || data.sortOrder is int || data.sortOrder is float)
+        && (!('createdAt' in data) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Halaman utama pelanggan bebas membaca settings/main tanpa login
+    match /settings/main {
+      allow get: if true;
+      allow create, update: if isAdmin() && isValidSettings(incoming());
+      allow delete: if false;
+    }
+
+    // Halaman utama pelanggan bebas membaca daftar paket tanpa login
+    match /packages/{packageId} {
+      allow get: if isValidId(packageId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(packageId) && isValidPackage(incoming());
+      allow update: if isAdmin()
+        && isValidId(packageId)
+        && isValidPackage(incoming())
+        && incoming().diff(resource.data).affectedKeys().hasOnly(['category', 'name', 'duration', 'price', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(packageId);
+    }
+  }
+}

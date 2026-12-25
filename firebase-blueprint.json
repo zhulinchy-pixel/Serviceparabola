@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Pengaturan utama usaha yang tampil di halaman pelanggan (nama usaha dan nomor WhatsApp tujuan).",
+      "type": "object",
+      "properties": {
+        "businessName": {
+          "type": "string",
+          "description": "Nama usaha atau judul utama aplikasi.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Nomor WhatsApp tujuan dalam format angka internasional (contoh: 628123456789).",
+          "minLength": 9,
+          "maxLength": 16,
+          "pattern": "^[0-9]{9,16}$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir menggunakan serverTimestamp."
+        }
+      },
+      "required": ["businessName", "whatsappNumber"]
+    },
+    "TvPackage": {
+      "title": "TvPackage",
+      "description": "Daftar paket TV berbayar (K-Vision, Nex Parabola, atau kategori lain) yang dijual ke pelanggan.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "description": "Kategori paket (contoh: K-Vision, Nex Parabola).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "description": "Nama paket TV berbayar.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "duration": {
+          "type": "string",
+          "description": "Masa aktif paket (contoh: 3 Bulan).",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "price": {
+          "type": "number",
+          "description": "Harga paket dalam Rupiah."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Urutan tampil paket di halaman pelanggan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan paket menggunakan serverTimestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu perubahan terakhir menggunakan serverTimestamp."
+        }
+      },
+      "required": ["category", "name", "duration", "price"]
+    }
+  },
+  "firestore": {
+    "/settings/main": {
+      "schema": {"$ref": "AppSettings"},
+      "description": "Dokumen konfigurasi publik tunggal berisi nama usaha dan nomor WhatsApp tujuan."
+    },
+    "/packages/{packageId}": {
+      "schema": {"$ref": "TvPackage"},
+      "description": "Koleksi publik daftar paket TV berbayar yang dapat dikelola penuh oleh Admin."
+    }
+  }
+}
